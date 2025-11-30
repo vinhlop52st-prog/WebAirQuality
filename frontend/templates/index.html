@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Ứng dụng dự báo và cảnh báo chất lượng không khí Hà Nội real-time">
+    <title>Dự Báo Chất Lượng Không Khí Hà Nội</title>
+    
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Header Section -->
+        <header>
+            <h1>
+                <i class="fas fa-wind"></i> 
+                Dự Báo & Cảnh Báo Chất Lượng Không Khí Hà Nội
+            </h1>
+            <p class="subtitle">Theo dõi & Dự báo</p>
+            
+            <div class="station-selector">
+                <label for="locationSelect">
+                    <i class="fas fa-map-marker-alt"></i> Chọn Trạm Quan Trắc:
+                </label>
+                <select id="locationSelect">
+                    <option value="">Đang tải danh sách trạm...</option>
+                </select>
+            </div>
+            
+            <div id="updateTime" class="update-time">
+                <i class="fas fa-clock"></i> Đang tải...
+            </div>
+        </header>
+
+        <!-- Alert Banner -->
+        <div class="alert-banner" id="alertBanner" style="display: none;">
+            <div class="alert-content">
+                <i class="fas fa-exclamation-triangle"></i>
+                <div id="alertMessage"></div>
+            </div>
+        </div>
+
+        <!-- AQI Main Display -->
+        <section class="aqi-main" id="aqiMain">
+            <div class="aqi-icon" id="aqiIcon">🌤️</div>
+            <div class="aqi-label">Chỉ Số AQI Hiện Tại</div>
+            <div class="aqi-value" id="aqiValue">--</div>
+            <div class="aqi-level" id="aqiLevel">--</div>
+            <div class="aqi-description" id="aqiDesc">Đang tải dữ liệu...</div>
+        </section>
+
+        <!-- Pollutants Section -->
+        <section class="section">
+            <h2 class="section-title">
+                <i class="fas fa-flask"></i> Chi Tiết Các Chất Ô Nhiễm
+            </h2>
+            <div class="grid grid-pollutants">
+                <!-- PM2.5 Card -->
+                <div class="card card-pm25">
+                    <div class="card-icon" style="color: #ff6b6b;">
+                        <i class="fas fa-smog"></i>
+                    </div>
+                    <div class="card-title">PM2.5</div>
+                    <div class="card-value" id="pm25">--</div>
+                    <div class="card-unit">µg/m³</div>
+                    <div class="card-description">Hạt bụi mịn có đường kính &lt; 2.5 micromet</div>
+                </div>
+
+                <!-- PM10 Card -->
+                <div class="card card-pm10">
+                    <div class="card-icon" style="color: #ffa502;">
+                        <i class="fas fa-cloud"></i>
+                    </div>
+                    <div class="card-title">PM10</div>
+                    <div class="card-value" id="pm10">--</div>
+                    <div class="card-unit">µg/m³</div>
+                    <div class="card-description">Hạt bụi thô có đường kính &lt; 10 micromet</div>
+                </div>
+
+                <!-- O3 Card -->
+                <div class="card card-o3">
+                    <div class="card-icon" style="color: #4ecdc4;">
+                        <i class="fas fa-wind"></i>
+                    </div>
+                    <div class="card-title">O₃ (Ozone)</div>
+                    <div class="card-value" id="o3">--</div>
+                    <div class="card-unit">µg/m³</div>
+                    <div class="card-description">Ozon tầng đối lưu</div>
+                </div>
+
+                <!-- NO2 Card -->
+                <div class="card card-no2">
+                    <div class="card-icon" style="color: #95a5a6;">
+                        <i class="fas fa-industry"></i>
+                    </div>
+                    <div class="card-title">NO₂</div>
+                    <div class="card-value" id="no2">--</div>
+                    <div class="card-unit">µg/m³</div>
+                    <div class="card-description">Nitrogen dioxide</div>
+                </div>
+
+                <!-- SO2 Card -->
+                <div class="card card-so2">
+                    <div class="card-icon" style="color: #e67e22;">
+                        <i class="fas fa-fire"></i>
+                    </div>
+                    <div class="card-title">SO₂</div>
+                    <div class="card-value" id="so2">--</div>
+                    <div class="card-unit">µg/m³</div>
+                    <div class="card-description">Sulfur dioxide</div>
+                </div>
+
+                <!-- CO Card -->
+                <div class="card card-co">
+                    <div class="card-icon" style="color: #34495e;">
+                        <i class="fas fa-car"></i>
+                    </div>
+                    <div class="card-title">CO</div>
+                    <div class="card-value" id="co">--</div>
+                    <div class="card-unit">µg/m³</div>
+                    <div class="card-description">Carbon monoxide</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Weather Conditions Section -->
+        <section class="section">
+            <h2 class="section-title">
+                <i class="fas fa-cloud-sun"></i> Điều Kiện Thời Tiết
+            </h2>
+            <div class="grid grid-4">
+                <!-- Temperature Card -->
+                <div class="card">
+                    <div class="card-icon" style="color: #e74c3c;">
+                        <i class="fas fa-temperature-high"></i>
+                    </div>
+                    <div class="card-title">Nhiệt Độ</div>
+                    <div class="card-value" id="temp">--</div>
+                    <div class="card-unit">°C</div>
+                    <div class="card-description">Nhiệt độ không khí</div>
+                </div>
+
+                <!-- Pressure Card -->
+                <div class="card">
+                    <div class="card-icon" style="color: #3498db;">
+                        <i class="fas fa-tachometer-alt"></i>
+                    </div>
+                    <div class="card-title">Áp Suất</div>
+                    <div class="card-value" id="pressure">--</div>
+                    <div class="card-unit">hPa</div>
+                    <div class="card-description">Áp suất khí quyển</div>
+                </div>
+
+                <!-- Humidity Card -->
+                <div class="card">
+                    <div class="card-icon" style="color: #1abc9c;">
+                        <i class="fas fa-tint"></i>
+                    </div>
+                    <div class="card-title">Độ Ẩm</div>
+                    <div class="card-value" id="humidity">--</div>
+                    <div class="card-unit">%</div>
+                    <div class="card-description">Độ ẩm tương đối</div>
+                </div>
+
+                <!-- Wind Speed Card -->
+                <div class="card">
+                    <div class="card-icon" style="color: #95a5a6;">
+                        <i class="fas fa-wind"></i>
+                    </div>
+                    <div class="card-title">Tốc Độ Gió</div>
+                    <div class="card-value" id="windSpeed">--</div>
+                    <div class="card-unit">km/h</div>
+                    <div class="card-description">Tốc độ gió trung bình</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Historical Chart Section -->
+        <section class="chart-section">
+            <h2>
+                <i class="fas fa-chart-line"></i> Xu Hướng 24 Giờ Qua
+            </h2>
+            <div class="chart-container">
+                <canvas id="histChart"></canvas>
+            </div>
+        </section>
+
+        <!-- Forecast Section -->
+        <section class="chart-section">
+            <h2>
+                <i class="fas fa-crystal-ball"></i> Dự Báo 8 Giờ Tiếp Theo
+            </h2>
+            
+            <!-- Forecast Chart -->
+            <div class="chart-container">
+                <canvas id="foreChart"></canvas>
+            </div>
+
+            <!-- Forecast Table -->
+            <div class="table-container">
+                <h3 style="margin: 30px 0 15px 0; color: #667eea;">
+                    <i class="fas fa-table"></i> Bảng Dự Báo Chi Tiết
+                </h3>
+                <table class="forecast-table">
+                    <thead>
+                        <tr>
+                            <th><i class="fas fa-clock"></i> Thời gian</th>
+                            <th>AQI</th>
+                            <th>PM2.5<br><small>(µg/m³)</small></th>
+                            <th>PM10<br><small>(µg/m³)</small></th>
+                            <th>O₃<br><small>(µg/m³)</small></th>
+                            <th>NO₂<br><small>(µg/m³)</small></th>
+                            <th>SO₂<br><small>(µg/m³)</small></th>
+                            <th>CO<br><small>(µg/m³)</small></th>
+                            <th><i class="fas fa-exclamation-circle"></i> Mức độ</th>
+                        </tr>
+                    </thead>
+                    <tbody id="foreTable">
+                        <tr>
+                            <td colspan="9" style="text-align: center; padding: 30px;">
+                                <i class="fas fa-spinner fa-spin"></i> Đang tải dữ liệu dự báo...
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+
+    <script src="/static/js/script.js"></script>
+</body>
+</html>
